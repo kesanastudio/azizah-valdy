@@ -56,6 +56,12 @@
 .countdown{top:18.5%}.map{top:74%}
 .guest{max-width:100%;overflow-wrap:anywhere}.guest strong{display:block;font-size:clamp(19px,5vw,25px);line-height:1.2}
 @media(max-width:360px){.response{padding-inline:12px}.response .inner{padding:18px 14px}}
+
+/* V12: paginated wedding wishes */
+.response .wishes{max-height:none;overflow:visible;padding:0;background:none;border:0;display:grid;gap:8px;text-align:left;min-height:0}
+.response .wish{height:112px;min-width:0;overflow:hidden;padding:9px 12px;background:rgba(255,255,255,.38);border:1px solid rgba(98,107,67,.18);border-radius:13px;white-space:normal;display:flex;flex-direction:column;gap:2px;text-shadow:none}
+.response .wish:last-child{border-bottom:1px solid rgba(98,107,67,.18)}
+.wish strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0}.wish .wish-message{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.25}.wish small{margin-top:auto!important}.wish-meta{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:auto}.wish-more{background:none;color:#626b43;padding:0;font-size:11px;text-decoration:underline;border-radius:0}.wish-count,.page-caption{font-size:12px;margin:5px 0 10px}.wish-pages{display:flex;justify-content:center;align-items:center;gap:5px;margin-top:14px;flex-wrap:wrap}.wish-pages button{padding:0;width:30px;height:30px;background:rgba(98,107,67,.12);color:#626b43;font-size:14px}.wish-pages button[aria-current=page]{background:#626b43;color:white}.wish-pages button:disabled{opacity:.3}.wish-placeholder{visibility:hidden}.wish-dialog{border:1px solid #d8dacb;border-radius:20px;color:#626b43;background:#fffdf7;padding:24px;width:min(88vw,380px);max-height:80vh;overflow:auto;font:inherit}.wish-dialog::backdrop{background:#30351e66;backdrop-filter:blur(3px)}.wish-dialog p{white-space:pre-wrap;overflow-wrap:anywhere}.wish-dialog h3{overflow-wrap:anywhere}.wish-dialog button{display:block;margin:16px auto 0}
 </style>
 </head>
 <body class="locked">
@@ -132,7 +138,11 @@
 </form>
 <hr class="divider">
 <h3 class="wishes-title">Wedding Wishes</h3>
+<p id="wish-count" class="wish-count" aria-live="polite"></p>
 <div class="wishes" id="wishes" aria-live="polite">Memuat ucapan...</div>
+<nav id="wish-pages" class="wish-pages" aria-label="Halaman ucapan" hidden></nav>
+<p id="page-caption" class="page-caption" hidden></p>
+<dialog id="wish-dialog" class="wish-dialog"><h3 id="wish-full-name"></h3><p id="wish-full-message"></p><small id="wish-full-date"></small><button type="button" id="wish-close">Tutup</button></dialog>
 </div>
 </section>
 <section class="gift reveal" id="gift-section">
@@ -186,7 +196,11 @@ $('rsvp').onsubmit=async e=>{
  }catch(err){status.textContent='Pengiriman belum dapat dipastikan. Periksa koneksi sebelum mencoba kembali.';console.error(err);}
  finally{b.disabled=false;b.textContent='Kirim Konfirmasi & Ucapan';}
 };
-async function loadWishes(){const list=$('wishes');try{const r=await fetch(API+'?type=wishes&_='+Date.now());if(!r.ok)throw Error('HTTP');const data=await r.json();if(!Array.isArray(data))throw Error('API');list.replaceChildren();if(!data.length)list.textContent='Jadilah yang pertama memberikan ucapan.';for(const w of data){const item=document.createElement('div');item.className='wish';const n=document.createElement('strong'),m=document.createElement('div'),d=document.createElement('small');n.textContent=w.name;m.textContent=w.message;d.textContent=w.date;item.append(n,m,d);list.append(item)}}catch(e){list.textContent='Ucapan belum dapat ditampilkan.'}}
+const WISH_PAGE_SIZE=5;let allWishes=[],wishPage=0;
+function showFullWish(w){$('wish-full-name').textContent=w.name;$('wish-full-message').textContent=w.message;$('wish-full-date').textContent=w.date;const dialog=$('wish-dialog');if(typeof dialog.showModal==='function')dialog.showModal();else alert(w.name+'\n\n'+w.message);}
+$('wish-close').onclick=()=>$('wish-dialog').close();
+function renderWishes(){const list=$('wishes'),nav=$('wish-pages'),caption=$('page-caption');list.replaceChildren();nav.replaceChildren();$('wish-count').textContent=allWishes.length?allWishes.length+' doa & ucapan':'';const total=Math.ceil(allWishes.length/WISH_PAGE_SIZE);nav.hidden=total<=1;caption.hidden=total<=1;if(!total){list.textContent='Jadilah yang pertama memberikan ucapan.';return;}wishPage=Math.max(0,Math.min(wishPage,total-1));const batch=allWishes.slice(wishPage*WISH_PAGE_SIZE,(wishPage+1)*WISH_PAGE_SIZE);for(const w of batch){const item=document.createElement('article');item.className='wish';const n=document.createElement('strong'),m=document.createElement('div'),d=document.createElement('small'),meta=document.createElement('div'),more=document.createElement('button');n.textContent=w.name;m.className='wish-message';m.textContent=w.message;d.textContent=w.date;meta.className='wish-meta';more.type='button';more.className='wish-more';more.textContent='Baca selengkapnya';more.onclick=()=>showFullWish(w);meta.append(d,more);item.append(n,m,meta);list.append(item);requestAnimationFrame(()=>{more.hidden=m.scrollHeight<=m.clientHeight+1&&n.scrollWidth<=n.clientWidth+1;});}if(total>1){for(let i=batch.length;i<WISH_PAGE_SIZE;i++){const blank=document.createElement('div');blank.className='wish wish-placeholder';blank.setAttribute('aria-hidden','true');list.append(blank);}}function pageButton(label,p,disabled=false,current=false){const btn=document.createElement('button');btn.type='button';btn.textContent=label;btn.disabled=disabled;btn.setAttribute('aria-label',label==='‹'?'Halaman sebelumnya':label==='›'?'Halaman berikutnya':'Halaman '+label);if(current)btn.setAttribute('aria-current','page');btn.onclick=()=>{wishPage=p;renderWishes();};nav.append(btn);}pageButton('‹',wishPage-1,wishPage===0);const start=Math.max(0,Math.min(wishPage-2,total-5));for(let i=start;i<Math.min(total,start+5);i++)pageButton(String(i+1),i,false,i===wishPage);pageButton('›',wishPage+1,wishPage===total-1);caption.textContent='Halaman '+(wishPage+1)+' dari '+total;}
+async function loadWishes(){try{const r=await fetch(API+'?type=wishes&_='+Date.now());if(!r.ok)throw Error('HTTP');const data=await r.json();if(!Array.isArray(data))throw Error('API');allWishes=data;wishPage=0;renderWishes();}catch(e){$('wishes').textContent='Ucapan belum dapat ditampilkan.';$('wish-pages').hidden=true;$('page-caption').hidden=true;$('wish-count').textContent='';}}
 // Copy account number; the artwork already contains the bank details.
 const accountNumber='3450572119';
 $('copy').onclick=async()=>{
