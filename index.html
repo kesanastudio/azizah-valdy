@@ -85,23 +85,31 @@
 .family-and{display:inline-block;margin:12px 0}
 #closing-section .closing-flowers{margin-top:calc(-1 * min(100vw,480px) * .54)}
 .closing-credit{padding:24px 65px 38px}
+
+/* V15 animated envelope */
+.cover{height:100svh;min-height:0;padding:0;background:#fff;display:grid;place-items:center;overflow:hidden;container-type:size}
+.cover>.envelope-stage{position:relative;width:min(100cqw,56.25cqh);aspect-ratio:9/16;animation:none;overflow:hidden;background:#fff}
+.envelope-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.envelope-title,.envelope-guest,.envelope-reveal{position:absolute;left:7%;width:86%;text-align:center;z-index:2;transition:opacity .45s ease,transform .45s ease}
+.envelope-title{top:12%}.cover .envelope-title h1{font-size:clamp(23px,7cqw,36px);margin:10px 0;line-height:1.1}.cover small{font-size:11px;letter-spacing:2px}
+.envelope-guest{top:72%}.envelope-guest p{margin:0 0 12px;font-size:clamp(14px,4cqw,19px);line-height:1.3}.envelope-guest strong{display:block;overflow-wrap:anywhere;font-size:1.15em}.envelope-guest button{font-size:14px;padding:8px 22px}
+#seal{position:absolute;z-index:3;left:40%;top:46%;width:20%;height:13%;background:transparent;padding:0}
+.envelope-stage.opening .envelope-title,.envelope-stage.opening .envelope-guest{opacity:0;transform:translateY(8px);pointer-events:none}
+.envelope-reveal{top:50%;transform:translateY(-50%);animation:envelopeReveal 1.5s ease both}.cover .envelope-reveal h1{font-size:clamp(36px,11cqw,58px);line-height:1.02;margin:18px 0}.envelope-reveal p{margin:16px 0 24px}.envelope-reveal button{font-size:14px;background:transparent;color:#626b43;border:1px solid #a8ad95;padding:8px 18px}
+@keyframes envelopeReveal{from{opacity:0;transform:translateY(calc(-50% + 12px))}to{opacity:1;transform:translateY(-50%)}}
+@media(prefers-reduced-motion:reduce){.envelope-reveal{animation:none}}
 </style>
 </head>
 <body class="locked">
 <main>
 <section class="cover" id="cover">
-<div>
-<small>THE WEDDING OF</small>
-<h1>Azizah<br>&amp;<br>Livaldy</h1>
-<p>31 Januari 2027</p>
-<div class="guest">
-<p>Kepada Yth.<br>
-<strong id="guest">Bapak/Ibu/Saudara/i</strong>
-</p>
-<button id="open">Buka Undangan</button>
-</div>
-</div>
-</section>
+<div class="envelope-stage">
+<video id="coverVideo" muted playsinline preload="auto" poster="assets/00-cover-poster.jpg" aria-hidden="true"><source src="assets/00-cover.mp4" type="video/mp4"></video>
+<div class="envelope-title"><small>THE WEDDING OF</small><h1>Azizah &amp; Livaldy</h1></div>
+<button id="seal" aria-label="Buka segel undangan"></button>
+<div class="envelope-guest"><p>Kepada Yth.<br><strong id="guest">Bapak/Ibu/Saudara/i</strong></p><button id="open">Buka Undangan</button></div>
+<div class="envelope-reveal" id="coverReveal" hidden><small>THE WEDDING OF</small><h1>Azizah<br>&amp;<br>Livaldy</h1><p>31 Januari 2027</p><button id="continueCover">Lihat Undangan ↓</button></div>
+</div></section>
 <div id="content" hidden>
 <section class="art-group">
 <img class="art reveal soft" src="assets/02-opening.png" alt="QS Ar-Rum 21 dengan rangkaian bunga">
@@ -193,7 +201,7 @@
 </button>
 </main><script>
 
-const API='https://script.google.com/macros/s/AKfycbzvk7cM9UJT68pJSFbrPbeE6KbL06qAUfNlXyExIZPuGqCOzTalq0wxklSwHhMr1-1GAA/exec';const $=id=>document.getElementById(id);const guestName=new URLSearchParams(location.search).get('to');if(guestName){$('guest').textContent=guestName;$('rn').value=guestName.slice(0,100)}const audio=$('audio'),music=$('music');let manualPause=false;audio.volume=0.6;function syncMusic(){const playing=!audio.paused&&!audio.ended;music.classList.toggle('playing',playing);music.setAttribute('aria-pressed',String(playing));music.setAttribute('aria-label',playing?'Jeda musik':'Putar musik');music.innerHTML=playing?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';}function tryMusic(){if(!manualPause)audio.play().catch(syncMusic)}audio.addEventListener('play',syncMusic);audio.addEventListener('pause',syncMusic);audio.addEventListener('error',syncMusic);music.onclick=()=>{if(audio.paused){manualPause=false;tryMusic()}else{manualPause=true;audio.pause()}};tryMusic();
+const API='https://script.google.com/macros/s/AKfycbzvk7cM9UJT68pJSFbrPbeE6KbL06qAUfNlXyExIZPuGqCOzTalq0wxklSwHhMr1-1GAA/exec';const $=id=>document.getElementById(id);const guestName=new URLSearchParams(location.search).get('to');if(guestName){$('guest').textContent=guestName;$('rn').value=guestName.slice(0,100)}const audio=$('audio'),music=$('music');let manualPause=false;audio.volume=0.6;function syncMusic(){const playing=!audio.paused&&!audio.ended;music.classList.toggle('playing',playing);music.setAttribute('aria-pressed',String(playing));music.setAttribute('aria-label',playing?'Jeda musik':'Putar musik');music.innerHTML=playing?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zm6 0h4v14h-4z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';}function tryMusic(){if(!manualPause)audio.play().catch(syncMusic)}audio.addEventListener('play',syncMusic);audio.addEventListener('pause',syncMusic);audio.addEventListener('error',syncMusic);music.onclick=()=>{if(audio.paused){manualPause=false;tryMusic()}else{manualPause=true;audio.pause()}};
 let observer;
 if('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches){
   document.body.classList.add('motion');
@@ -206,7 +214,10 @@ if('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: red
   },{threshold:0,rootMargin:'0px 0px 80px 0px'});
 }
 function observeArt(){if(observer)document.querySelectorAll('.reveal:not(.shown)').forEach(el=>observer.observe(el));}
-$('open').onclick=()=>{tryMusic();$('content').hidden=false;document.body.classList.remove('locked');observeArt();$('content').scrollIntoView();loadWishes();};function tick(){let t=Math.max(0,Math.floor((new Date('2027-01-31T09:00:00+07:00')-Date.now())/1000));for(const [id,v] of [['days',Math.floor(t/86400)],['hours',Math.floor(t/3600)%24],['minutes',Math.floor(t/60)%60],['seconds',t%60]])$(id).textContent=String(v).padStart(2,'0')}tick();setInterval(tick,1000);$('attendance').onchange=()=>{$('guestField').hidden=$('attendance').value!=='Hadir'};async function send(data){const r=await fetch(API,{method:'POST',body:new URLSearchParams(data)});if(!r.ok)throw Error('HTTP');const j=await r.json();if(!j.success)throw Error('API');}// Combined RSVP and wedding wishes
+const coverVideo=$('coverVideo');let coverStarted=false,coverFinished=false,coverTimer;
+function finishCover(){if(coverFinished)return;coverFinished=true;clearTimeout(coverTimer);coverVideo.pause();try{if(coverVideo.readyState>=1)coverVideo.currentTime=4.5}catch(e){}$('coverReveal').hidden=false;$('content').hidden=false;document.body.classList.remove('locked');observeArt();loadWishes();}
+function openEnvelope(){if(coverStarted)return;coverStarted=true;tryMusic();coverVideo.closest('.envelope-stage').classList.add('opening');$('seal').hidden=true;$('open').disabled=true;coverTimer=setTimeout(finishCover,7000);if(matchMedia('(prefers-reduced-motion: reduce)').matches){finishCover();return;}coverVideo.play().catch(finishCover);}
+coverVideo.addEventListener('timeupdate',()=>{if(coverStarted&&coverVideo.currentTime>=4.5)finishCover()});coverVideo.addEventListener('ended',finishCover);coverVideo.addEventListener('error',()=>{if(coverStarted)finishCover()});$('open').onclick=openEnvelope;$('seal').onclick=openEnvelope;$('continueCover').onclick=()=>$('content').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});function tick(){let t=Math.max(0,Math.floor((new Date('2027-01-31T09:00:00+07:00')-Date.now())/1000));for(const [id,v] of [['days',Math.floor(t/86400)],['hours',Math.floor(t/3600)%24],['minutes',Math.floor(t/60)%60],['seconds',t%60]])$(id).textContent=String(v).padStart(2,'0')}tick();setInterval(tick,1000);$('attendance').onchange=()=>{$('guestField').hidden=$('attendance').value!=='Hadir'};async function send(data){const r=await fetch(API,{method:'POST',body:new URLSearchParams(data)});if(!r.ok)throw Error('HTTP');const j=await r.json();if(!j.success)throw Error('API');}// Combined RSVP and wedding wishes
 $('rsvp').onsubmit=async e=>{
  e.preventDefault();
  const f=e.currentTarget,b=f.querySelector('button'),status=f.querySelector('.status');
