@@ -112,6 +112,11 @@
 #seal{top:47%;height:12%}
 .cover-still{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:1;pointer-events:none}.envelope-stage video{z-index:0}
 .cover-still{background:#fff}.envelope-title{top:14%}.envelope-guest{top:72%}#seal{position:absolute;left:6%;top:31%;width:88%;height:38%;z-index:3;background:transparent;padding:0;border:0;box-shadow:none;cursor:pointer}.envelope-stage.opening .envelope-title,.envelope-stage.opening .envelope-guest{visibility:hidden}
+
+/* V20: portrait alignment and white breathing space */
+.art-group{background:#fff;padding-bottom:clamp(36px,12vw,58px)}
+.art-group .portrait-art{width:110%;max-width:none;margin-left:-5%;margin-right:-5%;display:block}
+.art-group .opening-art{opacity:1!important;filter:none!important;transform:none!important}
 </style>
 </head>
 <body class="locked">
@@ -120,14 +125,14 @@
 <div class="envelope-stage">
 <video id="coverVideo" muted playsinline preload="auto" aria-hidden="true"><source src="assets/00-cover.mp4" type="video/mp4"></video>
 
-<img id="coverStill" class="cover-still" alt="" src="assets/00-envelope.png"><div class="envelope-title"><small>THE WEDDING OF</small><h1>Azizah &amp; Valdy</h1></div>
+<img id="coverStill" class="cover-still" alt="" src="assets/00-envelope.png"><div class="envelope-title"><small>THE WEDDING OF</small><h1>Azizah &amp; Livaldy</h1></div>
 <button id="seal" aria-label="Buka segel undangan"></button>
 <div class="envelope-guest"><p>Kepada Yth.<br><strong id="guest">Bapak/Ibu/Saudara/i</strong></p><button id="open">Buka Undangan</button></div>
 <div class="envelope-reveal" id="coverReveal" hidden><small>THE WEDDING OF</small><h1>Azizah<br>&amp;<br>Livaldy</h1><p>31 Januari 2027</p><button id="continueCover">Lihat Undangan ↓</button></div>
 </div></section>
 <div id="content" hidden>
 <section class="art-group">
-<img class="art reveal soft" src="assets/02-opening.png" alt="QS Ar-Rum 21 dengan rangkaian bunga">
+<img class="art opening-art" src="assets/02-opening.png" alt="QS Ar-Rum 21 dengan rangkaian bunga">
 <img class="art reveal intro-art" src="assets/03-intro.png" alt="Basmalah dan pembuka undangan">
 <img class="art reveal from-left portrait-art" src="assets/03-bride.png" alt="Azizah Zafira">
 <img class="art reveal from-right portrait-art" src="assets/03-groom.PNG" alt="Livaldy Alviano Zulkarnaen">
@@ -199,7 +204,7 @@
 <section class="closing" id="closing-section">
   <div class="closing-text reveal">
     <p class="closing-message">Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir dan memberikan doa restu kepada kami.</p>
-    <h2>Azizah &amp; Valdy</h2>
+    <h2>Azizah &amp; Livaldy</h2>
     <p class="closing-hashtag">#ZahFoundHerLIV</p>
     <div class="closing-family">Keluarga Besar Bapak Chaidir Rusli<br>dan Ibu Hasanah<br><span class="family-and">&amp;</span><br>Keluarga Besar Alm. H. Zulkarnaen Adnan<br>dan Alm. Ibu Evacornelly TZ</div>
   </div>
