@@ -92,20 +92,33 @@
 .envelope-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .envelope-title,.envelope-guest,.envelope-reveal{position:absolute;left:7%;width:86%;text-align:center;z-index:2;transition:opacity .45s ease,transform .45s ease}
 .envelope-title{top:12%}.cover .envelope-title h1{font-size:clamp(23px,7cqw,36px);margin:10px 0;line-height:1.1}.cover small{font-size:11px;letter-spacing:2px}
-.envelope-guest{top:72%}.envelope-guest p{margin:0 0 12px;font-size:clamp(14px,4cqw,19px);line-height:1.3}.envelope-guest strong{display:block;overflow-wrap:anywhere;font-size:1.15em}.envelope-guest button{font-size:14px;padding:8px 22px}
-#seal{position:absolute;z-index:3;left:40%;top:46%;width:20%;height:13%;background:transparent;padding:0}
+.envelope-guest{top:34%;height:36%;pointer-events:none}.envelope-guest p{position:absolute;top:0;left:0;width:100%;padding:0 12%;}.envelope-guest #open{position:absolute;top:108%;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:auto}.envelope-guest p{margin:0 0 12px;font-size:clamp(14px,4cqw,19px);line-height:1.3}.envelope-guest strong{display:block;overflow-wrap:anywhere;font-size:1.15em}.envelope-guest button{font-size:14px;padding:8px 22px}
+#seal{position:absolute;z-index:3;left:40%;top:47%;width:20%;height:12%;background:transparent;padding:0}
 .envelope-stage.opening .envelope-title,.envelope-stage.opening .envelope-guest{opacity:0;transform:translateY(8px);pointer-events:none}
 .envelope-reveal{top:50%;transform:translateY(-50%);animation:envelopeReveal 1.5s ease both}.cover .envelope-reveal h1{font-size:clamp(36px,11cqw,58px);line-height:1.02;margin:18px 0}.envelope-reveal p{margin:16px 0 24px}.envelope-reveal button{font-size:14px;background:transparent;color:#626b43;border:1px solid #a8ad95;padding:8px 18px}
 @keyframes envelopeReveal{from{opacity:0;transform:translateY(calc(-50% + 12px))}to{opacity:1;transform:translateY(-50%)}}
 @media(prefers-reduced-motion:reduce){.envelope-reveal{animation:none}}
+
+/* V17: title above envelope, personalized guest below */
+.envelope-stage{container-type:inline-size}
+.envelope-title{top:15%;left:5%;width:90%}
+.cover .envelope-title h1{font-size:clamp(20px,8cqw,38px);margin:8px 0 0;line-height:1.1}
+.envelope-title small{font-size:clamp(9px,3cqw,13px)}
+.envelope-guest{top:72%;height:auto;left:6%;width:88%;display:flex;flex-direction:column;align-items:center;gap:12px}
+.envelope-guest p{position:static;width:100%;padding:0;margin:0;font-size:clamp(12px,4cqw,19px);line-height:1.25}
+.envelope-guest strong{font-size:clamp(15px,5.5cqw,26px);margin-top:4px;max-height:3.75em;overflow:auto}
+.envelope-guest #open{position:static;transform:none;font-size:clamp(12px,3.8cqw,16px);padding:9px 23px}
+.envelope-stage.opening .envelope-guest #open{pointer-events:none}
+#seal{top:47%;height:12%}
 </style>
 </head>
 <body class="locked">
 <main>
 <section class="cover" id="cover">
 <div class="envelope-stage">
-<video id="coverVideo" muted playsinline preload="auto" poster="assets/00-cover-poster.jpg" aria-hidden="true"><source src="assets/00-cover.mp4" type="video/mp4"></video>
-<div class="envelope-title"><small>THE WEDDING OF</small><h1>Azizah &amp; Livaldy</h1></div>
+<video id="coverVideo" muted playsinline preload="auto" poster="assets/00-cover-poster.jpg?v=16" aria-hidden="true"><source src="assets/00-cover.mp4" type="video/mp4"></video>
+
+<div class="envelope-title"><small>THE WEDDING OF</small><h1>Azizah &amp; Valdy</h1></div>
 <button id="seal" aria-label="Buka segel undangan"></button>
 <div class="envelope-guest"><p>Kepada Yth.<br><strong id="guest">Bapak/Ibu/Saudara/i</strong></p><button id="open">Buka Undangan</button></div>
 <div class="envelope-reveal" id="coverReveal" hidden><small>THE WEDDING OF</small><h1>Azizah<br>&amp;<br>Livaldy</h1><p>31 Januari 2027</p><button id="continueCover">Lihat Undangan ↓</button></div>
@@ -216,7 +229,7 @@ if('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: red
 function observeArt(){if(observer)document.querySelectorAll('.reveal:not(.shown)').forEach(el=>observer.observe(el));}
 const coverVideo=$('coverVideo');let coverStarted=false,coverFinished=false,coverTimer;
 function finishCover(){if(coverFinished)return;coverFinished=true;clearTimeout(coverTimer);coverVideo.pause();try{if(coverVideo.readyState>=1)coverVideo.currentTime=4.5}catch(e){}$('coverReveal').hidden=false;$('content').hidden=false;document.body.classList.remove('locked');observeArt();loadWishes();}
-function openEnvelope(){if(coverStarted)return;coverStarted=true;tryMusic();coverVideo.closest('.envelope-stage').classList.add('opening');$('seal').hidden=true;$('open').disabled=true;coverTimer=setTimeout(finishCover,7000);if(matchMedia('(prefers-reduced-motion: reduce)').matches){finishCover();return;}coverVideo.play().catch(finishCover);}
+function openEnvelope(){if(coverStarted)return;coverStarted=true;tryMusic();coverVideo.closest('.envelope-stage').classList.add('opening');$('seal').hidden=true;$('open').disabled=true;coverTimer=setTimeout(finishCover,7000);if(matchMedia('(prefers-reduced-motion: reduce)').matches){finishCover();return;}try{coverVideo.currentTime=1}catch(e){}coverVideo.play().catch(finishCover);}
 coverVideo.addEventListener('timeupdate',()=>{if(coverStarted&&coverVideo.currentTime>=4.5)finishCover()});coverVideo.addEventListener('ended',finishCover);coverVideo.addEventListener('error',()=>{if(coverStarted)finishCover()});$('open').onclick=openEnvelope;$('seal').onclick=openEnvelope;$('continueCover').onclick=()=>$('content').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});function tick(){let t=Math.max(0,Math.floor((new Date('2027-01-31T09:00:00+07:00')-Date.now())/1000));for(const [id,v] of [['days',Math.floor(t/86400)],['hours',Math.floor(t/3600)%24],['minutes',Math.floor(t/60)%60],['seconds',t%60]])$(id).textContent=String(v).padStart(2,'0')}tick();setInterval(tick,1000);$('attendance').onchange=()=>{$('guestField').hidden=$('attendance').value!=='Hadir'};async function send(data){const r=await fetch(API,{method:'POST',body:new URLSearchParams(data)});if(!r.ok)throw Error('HTTP');const j=await r.json();if(!j.success)throw Error('API');}// Combined RSVP and wedding wishes
 $('rsvp').onsubmit=async e=>{
  e.preventDefault();
